@@ -11,6 +11,7 @@ Dos productos de datos con arquitectura medallón (bronce → plata → oro), he
 
 ```
 ProductosDeDatos/
+├── Dashboard/Taller1.lvdash.json
 ├── Comercial/resources/
 │   ├── job/Job_Comercial.yml
 │   └── notebook/
@@ -43,6 +44,7 @@ El número indica el orden. Los notebooks `0`, `8` y `9` se ejecutan a mano; el 
 4. **Comercial:** subir los tres archivos de un día a `/Volumes/comercial/landing/archivos/` (`clientes/`, `productos/`, `ventas/`) y ejecutar el job. Repetir del `20261101` al `20261110`.
 5. **Telemetría:** subir los archivos de uno en uno a `/Volumes/telemetria/landing/eventos/`. El job arranca solo.
 6. Ejecutar el `8.Nb_Validacion_*` de cada producto y pausar los triggers.
+7. Opcional: importar `Dashboard/Taller1.lvdash.json` como dashboard de AI/BI (**Dashboards → Create → Import dashboard from file**).
 
 ## Cómo se logra la idempotencia
 
@@ -51,6 +53,10 @@ El número indica el orden. Los notebooks `0`, `8` y `9` se ejecutan a mano; el 
 | Bronce | `COPY INTO` recuerda los archivos cargados | El checkpoint recuerda los archivos leídos |
 | Plata | Marca de agua en `plata.control_cargas` y `MERGE` por la llave | Checkpoint propio y `MERGE` por `LecturaId` |
 | Oro | Se recalcula completo desde plata | Se recalcula completo desde plata |
+
+## Resultados
+
+Con los 10 días y los 10 archivos cargados, los notebooks de validación dan **OK** en las 33 comprobaciones de las secciones 3.8 y 4.7. Por ejemplo, `plata.clientes` tiene 64 versiones y 37 vigentes, `plata.ventas` suma 3 530 000, y `plata.lecturas` tiene 160 lecturas, 65 de ellas en alerta.
 
 ## Decisiones
 

@@ -1,0 +1,899 @@
+{
+  "datasets": [
+    {
+      "name": "ventas_totales",
+      "displayName": "Ventas: totales",
+      "queryLines": [
+        "SELECT sum(MontoTotal) AS MontoTotal, sum(NumeroVentas) AS Ventas, round(sum(MontoTotal) / sum(NumeroVentas), 0) AS TicketPromedio FROM comercial.oro.ventas_diarias"
+      ]
+    },
+    {
+      "name": "ventas_diarias",
+      "displayName": "Ventas por día",
+      "queryLines": [
+        "SELECT Fecha, NumeroVentas, Unidades, MontoTotal, MontoAcumulado FROM comercial.oro.ventas_diarias ORDER BY Fecha"
+      ]
+    },
+    {
+      "name": "ciudades",
+      "displayName": "Ventas por ciudad",
+      "queryLines": [
+        "SELECT Ciudad, Monto, ParticipacionPct FROM comercial.oro.ventas_por_ciudad"
+      ]
+    },
+    {
+      "name": "productos",
+      "displayName": "Ranking de productos",
+      "queryLines": [
+        "SELECT Puesto, Nombre, Categoria, Unidades, Monto FROM comercial.oro.ranking_productos WHERE Puesto <= 10"
+      ]
+    },
+    {
+      "name": "clientes",
+      "displayName": "Mejor cliente por ciudad",
+      "queryLines": [
+        "SELECT Ciudad, Nombre, Segmento, Compras, Monto FROM comercial.oro.clientes_top WHERE PuestoCiudad = 1 ORDER BY Monto DESC"
+      ]
+    },
+    {
+      "name": "lecturas_totales",
+      "displayName": "Lecturas: totales",
+      "queryLines": [
+        "SELECT sum(Lecturas) AS Lecturas, sum(LecturasEnAlerta) AS EnAlerta, max(TemperaturaMaxima) AS TemperaturaMaxima FROM telemetria.oro.resumen_10_minutos"
+      ]
+    },
+    {
+      "name": "resumen",
+      "displayName": "Resumen cada 10 minutos",
+      "queryLines": [
+        "SELECT DispositivoId, InicioBloque, TemperaturaPromedio FROM telemetria.oro.resumen_10_minutos ORDER BY InicioBloque, DispositivoId"
+      ]
+    },
+    {
+      "name": "alertas",
+      "displayName": "Alertas por sensor",
+      "queryLines": [
+        "SELECT DispositivoId, sum(LecturasEnAlerta) AS LecturasEnAlerta FROM telemetria.oro.resumen_10_minutos GROUP BY DispositivoId"
+      ]
+    },
+    {
+      "name": "ultima",
+      "displayName": "Última lectura",
+      "queryLines": [
+        "SELECT DispositivoId, FechaLectura, Temperatura, Humedad, EstadoTermico FROM telemetria.oro.ultima_lectura_dispositivo ORDER BY DispositivoId"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "comercial",
+      "displayName": "Comercial",
+      "layout": [
+        {
+          "widget": {
+            "name": "w01",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ventas_totales",
+                  "fields": [
+                    {
+                      "name": "MontoTotal",
+                      "expression": "`MontoTotal`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "MontoTotal",
+                  "displayName": "Monto vendido",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monto vendido"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w02",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ventas_totales",
+                  "fields": [
+                    {
+                      "name": "Ventas",
+                      "expression": "`Ventas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "Ventas",
+                  "displayName": "Número de ventas",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Número de ventas"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w03",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ventas_totales",
+                  "fields": [
+                    {
+                      "name": "TicketPromedio",
+                      "expression": "`TicketPromedio`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "TicketPromedio",
+                  "displayName": "Ticket promedio",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ticket promedio"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w04",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ventas_diarias",
+                  "fields": [
+                    {
+                      "name": "Fecha",
+                      "expression": "`Fecha`"
+                    },
+                    {
+                      "name": "MontoTotal",
+                      "expression": "`MontoTotal`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Fecha",
+                  "displayName": "Día",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "MontoTotal",
+                  "displayName": "Monto",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monto por día"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "w05",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ventas_diarias",
+                  "fields": [
+                    {
+                      "name": "Fecha",
+                      "expression": "`Fecha`"
+                    },
+                    {
+                      "name": "MontoAcumulado",
+                      "expression": "`MontoAcumulado`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "Fecha",
+                  "displayName": "Día",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "MontoAcumulado",
+                  "displayName": "Monto acumulado",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monto acumulado"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "w06",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ciudades",
+                  "fields": [
+                    {
+                      "name": "Ciudad",
+                      "expression": "`Ciudad`"
+                    },
+                    {
+                      "name": "Monto",
+                      "expression": "`Monto`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Monto",
+                  "displayName": "Monto",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "Ciudad",
+                  "displayName": "Ciudad",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monto por ciudad del cliente en la fecha de la venta"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "w07",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "productos",
+                  "fields": [
+                    {
+                      "name": "Nombre",
+                      "expression": "`Nombre`"
+                    },
+                    {
+                      "name": "Monto",
+                      "expression": "`Monto`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Monto",
+                  "displayName": "Monto",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "Nombre",
+                  "displayName": "Producto",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Los 10 productos con más monto"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 9,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "w08",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "clientes",
+                  "fields": [
+                    {
+                      "name": "Ciudad",
+                      "expression": "`Ciudad`"
+                    },
+                    {
+                      "name": "Nombre",
+                      "expression": "`Nombre`"
+                    },
+                    {
+                      "name": "Segmento",
+                      "expression": "`Segmento`"
+                    },
+                    {
+                      "name": "Compras",
+                      "expression": "`Compras`"
+                    },
+                    {
+                      "name": "Monto",
+                      "expression": "`Monto`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "Ciudad",
+                    "displayName": "Ciudad"
+                  },
+                  {
+                    "fieldName": "Nombre",
+                    "displayName": "Cliente"
+                  },
+                  {
+                    "fieldName": "Segmento",
+                    "displayName": "Segmento"
+                  },
+                  {
+                    "fieldName": "Compras",
+                    "displayName": "Compras"
+                  },
+                  {
+                    "fieldName": "Monto",
+                    "displayName": "Monto"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mejor cliente de cada ciudad"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "telemetria",
+      "displayName": "Telemetría",
+      "layout": [
+        {
+          "widget": {
+            "name": "w09",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "lecturas_totales",
+                  "fields": [
+                    {
+                      "name": "Lecturas",
+                      "expression": "`Lecturas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "Lecturas",
+                  "displayName": "Lecturas válidas",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Lecturas válidas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w10",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "lecturas_totales",
+                  "fields": [
+                    {
+                      "name": "EnAlerta",
+                      "expression": "`EnAlerta`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "EnAlerta",
+                  "displayName": "Lecturas en alerta (más de 30 °C)",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Lecturas en alerta (más de 30 °C)"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w11",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "lecturas_totales",
+                  "fields": [
+                    {
+                      "name": "TemperaturaMaxima",
+                      "expression": "`TemperaturaMaxima`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "TemperaturaMaxima",
+                  "displayName": "Temperatura máxima (°C)",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Temperatura máxima (°C)"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w12",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "resumen",
+                  "fields": [
+                    {
+                      "name": "InicioBloque",
+                      "expression": "`InicioBloque`"
+                    },
+                    {
+                      "name": "TemperaturaPromedio",
+                      "expression": "`TemperaturaPromedio`"
+                    },
+                    {
+                      "name": "DispositivoId",
+                      "expression": "`DispositivoId`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "InicioBloque",
+                  "displayName": "Bloque de 10 minutos",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "TemperaturaPromedio",
+                  "displayName": "Temperatura promedio (°C)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "DispositivoId",
+                  "displayName": "Sensor",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0",
+                  "#f47230",
+                  "#00b894",
+                  "#f2a600"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Temperatura promedio por sensor"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "w13",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "alertas",
+                  "fields": [
+                    {
+                      "name": "DispositivoId",
+                      "expression": "`DispositivoId`"
+                    },
+                    {
+                      "name": "LecturasEnAlerta",
+                      "expression": "`LecturasEnAlerta`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "DispositivoId",
+                  "displayName": "Sensor",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "LecturasEnAlerta",
+                  "displayName": "Lecturas en alerta",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Lecturas en alerta por sensor"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "w14",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ultima",
+                  "fields": [
+                    {
+                      "name": "DispositivoId",
+                      "expression": "`DispositivoId`"
+                    },
+                    {
+                      "name": "FechaLectura",
+                      "expression": "`FechaLectura`"
+                    },
+                    {
+                      "name": "Temperatura",
+                      "expression": "`Temperatura`"
+                    },
+                    {
+                      "name": "Humedad",
+                      "expression": "`Humedad`"
+                    },
+                    {
+                      "name": "EstadoTermico",
+                      "expression": "`EstadoTermico`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "DispositivoId",
+                    "displayName": "Sensor"
+                  },
+                  {
+                    "fieldName": "FechaLectura",
+                    "displayName": "Fecha"
+                  },
+                  {
+                    "fieldName": "Temperatura",
+                    "displayName": "Temperatura (°C)"
+                  },
+                  {
+                    "fieldName": "Humedad",
+                    "displayName": "Humedad (%)"
+                  },
+                  {
+                    "fieldName": "EstadoTermico",
+                    "displayName": "Estado"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Última lectura de cada sensor"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 10,
+            "width": 3,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    }
+  ]
+}
