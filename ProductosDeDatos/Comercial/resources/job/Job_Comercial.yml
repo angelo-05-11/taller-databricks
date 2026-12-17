@@ -1,0 +1,59 @@
+# Definición de Job_Comercial.
+# Reemplaza <CARPETA_GIT> por la ruta de la carpeta Git, por ejemplo
+# /Workspace/Users/<tu-usuario>/<tu-repositorio>
+resources:
+  jobs:
+    Job_Comercial:
+      name: Job_Comercial
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalogo
+          default: comercial
+      trigger:
+        periodic:
+          interval: 24
+          unit: HOURS
+      tasks:
+        - task_key: Bronce_Comercial
+          notebook_task:
+            notebook_path: <CARPETA_GIT>/ProductosDeDatos/Comercial/resources/notebook/1.Nb_Bronce_Comercial
+            source: WORKSPACE
+
+        - task_key: Hay_Archivos_Nuevos
+          depends_on:
+            - task_key: Bronce_Comercial
+          condition_task:
+            op: GREATER_THAN
+            left: "{{tasks.Bronce_Comercial.values.archivos_cargados}}"
+            right: "0"
+
+        - task_key: Plata_Clientes
+          depends_on:
+            - task_key: Hay_Archivos_Nuevos
+              outcome: "true"
+          notebook_task:
+            notebook_path: <CARPETA_GIT>/ProductosDeDatos/Comercial/resources/notebook/2.1.Nb_Plata_Clientes_SCD2
+            source: WORKSPACE
+
+        - task_key: Plata_Productos
+          depends_on:
+            - task_key: Hay_Archivos_Nuevos
+              outcome: "true"
+          notebook_task:
+            notebook_path: <CARPETA_GIT>/ProductosDeDatos/Comercial/resources/notebook/2.2.Nb_Plata_Productos_SCD2
+            source: WORKSPACE
+
+        - task_key: Plata_Ventas
+          depends_on:
+            - task_key: Plata_Clientes
+            - task_key: Plata_Productos
+          notebook_task:
+            notebook_path: <CARPETA_GIT>/ProductosDeDatos/Comercial/resources/notebook/2.3.Nb_Plata_Ventas
+            source: WORKSPACE
+
+        - task_key: Oro_Comercial
+          depends_on:
+            - task_key: Plata_Ventas
+          notebook_task:
+            notebook_path: <CARPETA_GIT>/ProductosDeDatos/Comercial/resources/notebook/3.Nb_Oro_Comercial
+            source: WORKSPACE
